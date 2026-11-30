@@ -63,7 +63,8 @@ class Candidate extends Model
     /**
      * Three conventions coexist in these columns: absolute URLs, paths already
      * rooted in public/ (written by the seeders), and paths relative to the
-     * "public" storage disk (written by uploads from the admin panel).
+     * default disk (written by uploads from the admin panel: the private S3
+     * bucket in production, so those get a signed URL).
      */
     private function resolveImageUrl(?string $value): ?string
     {
@@ -81,7 +82,10 @@ class Candidate extends Model
             return $image;
         }
 
-        return Storage::disk('public')->url($image);
+        // A day, so a page left open still loads the photos; they are public content anyway.
+        return Storage::providesTemporaryUrls()
+            ? Storage::temporaryUrl($image, now()->addDay())
+            : Storage::url($image);
     }
 
     public function event(): BelongsTo
