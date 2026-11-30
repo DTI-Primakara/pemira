@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('eligible_user', function (Blueprint $table) {
             $table->id();
-            $table->string("nim")->uniqiue();
+            $table->string('nim')->uniqiue();
             $table->enum('status', ['voted', 'not voted', 'passed'])->default('not voted');
             $table->timestamps();
         });
