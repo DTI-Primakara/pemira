@@ -7,6 +7,7 @@ use App\Filament\Resources\Paslons\Pages\EditPaslon;
 use App\Filament\Resources\Paslons\Pages\ListPaslons;
 use App\Models\Candidate;
 use App\Models\Event;
+use App\Models\Period;
 use BackedEnum;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -23,7 +24,6 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use App\Models\Period;
 use Illuminate\Database\Eloquent\Builder;
 
 class PaslonResource extends Resource
@@ -104,9 +104,7 @@ class PaslonResource extends Resource
                             ->label('Foto Surat Suara')
                             ->helperText('Foto polos yang dipakai di halaman pemilihan.')
                             ->image()
-                            ->disk('public')
                             ->directory('paslon-images')
-                            ->visibility('public')
                             ->maxSize(4096)
                             ->required(fn (Get $get) => ! $get('is_blank_box'))
                             ->hidden(fn (Get $get) => (bool) $get('is_blank_box')),
@@ -115,9 +113,7 @@ class PaslonResource extends Resource
                             ->label('Foto Halaman Depan')
                             ->helperText('Desain yang sudah jadi dan siap tampil di bagian kandidat halaman depan. Kalau dikosongkan, foto surat suara yang dipakai.')
                             ->image()
-                            ->disk('public')
                             ->directory('paslon-showcase')
-                            ->visibility('public')
                             ->maxSize(4096)
                             ->hidden(fn (Get $get) => (bool) $get('is_blank_box')),
                     ]),
@@ -130,7 +126,6 @@ class PaslonResource extends Resource
             ->columns([
                 ImageColumn::make('showcase_image')
                     ->label('Halaman Depan')
-                    ->disk('public')
                     ->defaultImageUrl(fn (Candidate $record) => $record->imageUrl())
                     ->circular(),
 

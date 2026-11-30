@@ -2,20 +2,20 @@
 
 namespace App\Livewire;
 
-use Filament\Actions\View\ActionsIconAlias;
-use Livewire\Component;
 use Filament\Actions\Action;
-use Filament\Forms\Contracts\HasForms;
+use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Actions\Concerns\InteractsWithActions;
+use Filament\Forms\Contracts\HasForms;
+use Livewire\Component;
 
-class ActionShortcuts extends Component implements HasForms, HasActions
+class ActionShortcuts extends Component implements HasActions, HasForms
 {
     use InteractsWithActions;
     use InteractsWithForms;
 
-    public function logList(): Action{
+    public function logList(): Action
+    {
         return Action::make('logList')
             ->color('success')
             ->keyBindings(['command+m', 'ctrl+m'])

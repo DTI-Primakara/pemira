@@ -1,10 +1,11 @@
 <?php
 
-use App\Models\Period;
 use App\Models\Candidate;
 use App\Models\Event;
+use App\Models\Period;
 use App\Models\Prodi;
 use App\Models\Vote;
+use Illuminate\Support\Facades\Storage;
 
 it('hides the tally entirely while the admin toggle is off', function () {
     Period::active()->update(['is_vote_count_visible' => false]);
@@ -88,6 +89,8 @@ it('leaves out elections that have no candidates yet', function () {
 });
 
 it('builds the candidate showcase from the admin data', function () {
+    Storage::fake();
+
     Prodi::factory()->create([
         'id_prodi' => '0102',
         'name' => 'Teknik Informatika',
@@ -120,7 +123,8 @@ it('builds the candidate showcase from the admin data', function () {
         ->where('elections.0.candidates.0.image_url', '/candidates/legacy.webp')
         ->where('elections.1.shortLabel', 'HIMA IF')
         ->where('elections.1.eligibility', 'Khusus mahasiswa Teknik Informatika')
-        ->where('elections.1.candidates.0.image_url', fn ($url) => str_contains($url, '/storage/paslon-images/uploaded.png'))
+        // Uploads live in the private bucket, so the page gets a signed, expiring URL.
+        ->where('elections.1.candidates.0.image_url', fn ($url) => str_contains($url, 'paslon-images/uploaded.png?expiration='))
     );
 });
 

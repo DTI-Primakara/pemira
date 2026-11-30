@@ -33,9 +33,7 @@ function getPercentage(count: number) {
                 </div>
                 <div class="flex flex-col items-center justify-center gap-2">
                     <h3 class="max-w-[160px] text-center font-unbounded text-base font-semibold sm:text-lg md:text-xl">{{ data.name_candidates }}</h3>
-                    <p class="font-dmsans text-sm text-black opacity-70 md:text-base">
-                        Paslon No Undi {{ String(data.number).padStart(2, '0') }}
-                    </p>
+                    <p class="font-dmsans text-sm text-black opacity-70 md:text-base">Paslon No Undi {{ String(data.number).padStart(2, '0') }}</p>
                 </div>
             </div>
         </div>

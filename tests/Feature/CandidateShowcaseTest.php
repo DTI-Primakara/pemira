@@ -1,13 +1,17 @@
 <?php
 
-use App\Models\Period;
 use App\Models\Candidate;
 use App\Models\Event;
+use App\Models\Period;
 use App\Models\Vote;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 
 uses(RefreshDatabase::class);
+
+// Uploaded paths resolve through the default disk; the fake keeps that off real S3.
+beforeEach(fn () => Storage::fake());
 
 it('keeps a blank box out of the homepage showcase', function () {
     $event = Event::factory()->universityWide()->create();

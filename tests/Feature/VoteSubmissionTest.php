@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\Period;
 use App\Models\Candidate;
 use App\Models\Config;
 use App\Models\Event;
+use App\Models\Period;
 use App\Models\Prodi;
 use App\Models\User;
 use App\Models\UserVote;

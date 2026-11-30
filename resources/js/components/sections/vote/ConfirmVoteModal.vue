@@ -20,9 +20,7 @@ const emit = defineEmits<{
         <DialogContent class="sm:max-w-lg">
             <DialogHeader>
                 <DialogTitle class="font-unbounded">Kirim suara sekarang?</DialogTitle>
-                <DialogDescription>
-                    Periksa sekali lagi pilihanmu. Suara yang sudah dikirim tidak bisa diubah atau diulang.
-                </DialogDescription>
+                <DialogDescription> Periksa sekali lagi pilihanmu. Suara yang sudah dikirim tidak bisa diubah atau diulang. </DialogDescription>
             </DialogHeader>
 
             <ul class="flex flex-col gap-2">
@@ -32,7 +30,7 @@ const emit = defineEmits<{
                         <span class="text-xs text-black opacity-60">{{ item.title }}</span>
                     </div>
                     <div class="flex items-center gap-2 text-right">
-                        <span class="font-unbounded text-lg font-bold text-blue">{{ String(item.candidateNumber).padStart(2, '0') }}</span>
+                        <span class="text-blue font-unbounded text-lg font-bold">{{ String(item.candidateNumber).padStart(2, '0') }}</span>
                         <span class="max-w-[9rem] truncate text-xs font-semibold text-[#11114E]">{{ item.candidateName }}</span>
                     </div>
                 </li>
