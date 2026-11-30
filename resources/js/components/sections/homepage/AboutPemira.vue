@@ -123,7 +123,9 @@ const steps = [
                     <p class="font-dmsans text-[10px] leading-tight text-black opacity-60 sm:text-xs">Pemilihan</p>
                 </div>
                 <div class="flex flex-col items-center gap-1 border-x border-[#F0F0F8] text-center">
-                    <p :data-count="candidateCount" class="text-gradient-main-26 font-unbounded text-xl font-bold sm:text-3xl">{{ candidateCount }}</p>
+                    <p :data-count="candidateCount" class="text-gradient-main-26 font-unbounded text-xl font-bold sm:text-3xl">
+                        {{ candidateCount }}
+                    </p>
                     <p class="font-dmsans text-[10px] leading-tight text-black opacity-60 sm:text-xs">Pasangan calon</p>
                 </div>
                 <div class="flex flex-col items-center gap-1 text-center">

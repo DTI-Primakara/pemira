@@ -14,7 +14,10 @@ defineProps<{
                 <h2 class="max-w-xl text-center font-unbounded text-2xl font-semibold text-black md:text-3xl lg:text-4xl">
                     {{ group.title }}
                 </h2>
-                <p v-if="group.subtitle" class="mt-4 w-full max-w-[764px] text-center font-dmsans text-xs leading-relaxed text-black opacity-80 sm:text-base">
+                <p
+                    v-if="group.subtitle"
+                    class="mt-4 w-full max-w-[764px] text-center font-dmsans text-xs leading-relaxed text-black opacity-80 sm:text-base"
+                >
                     {{ group.subtitle }}
                 </p>
             </div>

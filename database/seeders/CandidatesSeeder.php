@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -47,7 +46,7 @@ class CandidatesSeeder extends Seeder
                 'name_candidates' => 'Fajrin & Neralino',
                 'number' => 1,
                 'vision' => 'Mewujudkan BEM yang dekat dengan mahasiswa, responsif terhadap isu kampus yang berdampak pada kehidupan mahasiswa, serta terbuka pada aspirasi dan kritik demi terciptanya lingkungan yang inklusif, transparan, dan progresif.',
-                'mission' =>    '1. Menghadirkan hubungan yang erat antara BEM dan mahasiswa hingga civitas kampus
+                'mission' => '1. Menghadirkan hubungan yang erat antara BEM dan mahasiswa hingga civitas kampus
                                 2. Memperjuangkan isu-isu mahasiswa secara nyata dan terstruktur
                                 3. Menjadi BEM yang terbuka terhadap aspirasi dan kritik membangun
                                 4.Menjalankan BEM yang jujur, terbuka, dan bisa  dipertanggungjawabkan.
@@ -93,7 +92,6 @@ class CandidatesSeeder extends Seeder
                 'image' => '/candidates/candidate_himasi_2_1x.webp',
                 'position' => 'Calon Ketua HIMA Sistem Informasi',
             ],
-
 
             // HIMA IF
             [
@@ -257,13 +255,6 @@ class CandidatesSeeder extends Seeder
                 'image' => '/candidates/candidate_himabd_2_1x.webp',
                 'position' => 'Calon Ketua HIMA Bisnis Digital',
             ],
-
-
-
-
-
-
-
 
         ]);
     }
