@@ -26,7 +26,7 @@ const selectCandidate = (candidateId: number) => {
             :number="candidate.number"
             :name="candidate.name_candidates"
             :position="candidate.position"
-            :image-url="candidate.image ?? undefined"
+            :image-url="candidate.image_url ?? undefined"
             :is-blank-box="candidate.is_blank_box ?? false"
             :vision="candidate.vision ?? undefined"
             :mission="candidate.mission ?? undefined"

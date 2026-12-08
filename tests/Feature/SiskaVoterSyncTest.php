@@ -246,6 +246,8 @@ it('removes nobody when the pull returns far fewer students than the roll holds'
 });
 
 it('reports a student whose student number disagrees with their programme', function () {
+    App\Models\Prodi::factory()->create(['id_prodi' => '0102', 'name' => 'Teknik Informatika']);
+
     // NIM says 0101 (Sistem Informasi), SISKA says Teknik Informatika.
     fakeSiska([[siskaStudent(['nim' => '2301010001', 'prodi' => ['kode_prodi' => 'S1-TI']])]]);
 
@@ -254,7 +256,7 @@ it('reports a student whose student number disagrees with their programme', func
     expect($run->status)->toBe(VoterSyncRun::STATUS_COMPLETED)
         // Still enrolled: they can vote for BEM and DPM regardless.
         ->and($run->enrolled_count)->toBe(1)
-        ->and(collect($run->issues)->pluck('reason')->implode(' '))->toContain('tidak cocok dengan prodi di SISKA');
+        ->and(collect($run->issues)->pluck('reason')->implode(' '))->toContain('Surat suara HIMA mengikuti SISKA');
 });
 
 it('leaves the roll untouched and reports the failure when SISKA errors', function () {
@@ -386,4 +388,60 @@ it('enables the button once SISKA is configured', function () {
     Livewire::test(ListVoters::class)
         ->assertActionVisible('syncFromSiska')
         ->assertActionEnabled('syncFromSiska');
+});
+
+it('records the programme SISKA holds, which is the only way a transfer is seen', function () {
+    App\Models\Prodi::factory()->create(['id_prodi' => '0101', 'name' => 'Sistem Informasi']);
+    App\Models\Prodi::factory()->create(['id_prodi' => '0102', 'name' => 'Teknik Informatika']);
+
+    // The student number says Informatika; SISKA says they now read Sistem Informasi.
+    fakeSiska([[siskaStudent(['nim' => '2301020007', 'prodi' => ['kode_prodi' => 'S1-SI']])]]);
+
+    $run = runSiskaSync();
+    $student = User::where('nim', '2301020007')->first();
+
+    expect($run->status)->toBe(VoterSyncRun::STATUS_COMPLETED)
+        ->and($student->prodi_id)->toBe('0101')
+        ->and($student->prodiCodeFromNim())->toBe('0102')
+        // The ballot follows SISKA, not the number.
+        ->and($student->prodiCode())->toBe('0101')
+        ->and($student->prodiSource())->toBe('siska')
+        ->and(collect($run->issues ?? [])->pluck('reason')->implode(' '))
+        ->toContain('Surat suara HIMA mengikuti SISKA');
+});
+
+it('never undoes a programme an admin set by hand', function () {
+    App\Models\Prodi::factory()->create(['id_prodi' => '0101', 'name' => 'Sistem Informasi']);
+    App\Models\Prodi::factory()->create(['id_prodi' => '0102', 'name' => 'Teknik Informatika']);
+
+    $student = User::factory()->create(['nim' => '2301020008', 'email' => 'delapan@primakara.test']);
+    $student->forceFill(['prodi_override_id' => '0101'])->save();
+
+    fakeSiska([[siskaStudent([
+        'nim' => '2301020008',
+        'email_pribadi' => 'delapan@primakara.test',
+        'prodi' => ['kode_prodi' => 'S1-TI'],
+    ])]]);
+
+    $run = runSiskaSync();
+    $student->refresh();
+
+    expect($student->prodi_override_id)->toBe('0101')
+        // SISKA's answer is still recorded, it just does not win.
+        ->and($student->prodi_id)->toBe('0102')
+        ->and($student->prodiCode())->toBe('0101')
+        ->and(collect($run->issues ?? [])->pluck('reason')->implode(' '))
+        ->toContain('Surat suara mengikuti setelan manual');
+});
+
+it('reports rather than crashes when SISKA names a programme PEMIRA has never heard of', function () {
+    // No prodis table rows at all: the column carries a foreign key.
+    fakeSiska([[siskaStudent(['nim' => '2301020009', 'prodi' => ['kode_prodi' => 'S1-SI']])]]);
+
+    $run = runSiskaSync();
+
+    expect($run->status)->toBe(VoterSyncRun::STATUS_COMPLETED)
+        ->and(User::where('nim', '2301020009')->value('prodi_id'))->toBeNull()
+        ->and(collect($run->issues ?? [])->pluck('reason')->implode(' '))
+        ->toContain('belum ada di tabel prodi PEMIRA');
 });

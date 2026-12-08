@@ -90,7 +90,14 @@ class VotingSimulator
                 'role' => $voter->role?->nama_roles ?? (string) $voter->roles,
                 'classroom' => $voter->classroom?->name,
                 'prodi_code' => $prodiCode,
-                'prodi_name' => $prodiCode ? Prodi::query()->whereKey($prodiCode)->value('name') : null,
+                'prodi_name' => Prodi::name($prodiCode),
+                'prodi_source' => match ($voter->prodiSource()) {
+                    'override' => 'diatur manual oleh admin',
+                    'siska' => 'dari data SISKA',
+                    'nim' => 'dibaca dari NIM',
+                    default => 'NIM tidak memuat kode prodi',
+                },
+                'prodi_from_nim' => $voter->prodiCodeFromNim(),
             ],
             'period' => [
                 'name' => $period?->name,
@@ -219,6 +226,17 @@ class VotingSimulator
 
         if ($voter->nim === null || $voter->nim === '') {
             $warnings[] = 'Akun ini tidak punya NIM, sehingga tidak bisa dicocokkan dengan data SISKA.';
+        }
+
+        // The transfer case: the number says one programme, the ballot follows
+        // another. Harmless once it is deliberate, alarming when it is not, so
+        // it is stated either way.
+        $fromNim = $voter->prodiCodeFromNim();
+
+        if ($fromNim !== null && $prodiCode !== null && $fromNim !== $prodiCode) {
+            $warnings[] = 'NIM-nya berkode prodi '.$fromNim.' ('.(Prodi::name($fromNim) ?? 'tidak dikenal').
+                '), tetapi surat suara HIMA mengikuti '.$prodiCode.' ('.(Prodi::name($prodiCode) ?? 'tidak dikenal').
+                ') karena '.($voter->prodiSource() === 'override' ? 'diatur manual oleh admin' : 'itu yang tercatat di SISKA').'.';
         }
 
         foreach ($served as $event) {

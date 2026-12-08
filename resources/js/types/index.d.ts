@@ -50,8 +50,11 @@ export interface Candidate {
     id: number;
     name_candidates: string;
     number: number;
-    /** Null for a blank box, which has no photo to show. */
-    image: string | null;
+    /**
+     * Resolved server-side: the raw `image` column is a storage key, which a
+     * browser cannot load on its own.
+     */
+    image_url: string | null;
     mission: string | null;
     vision: string | null;
     position: string;

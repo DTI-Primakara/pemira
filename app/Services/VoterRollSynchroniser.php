@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Period;
+use App\Models\Prodi;
 use App\Models\User;
 use App\Models\UserVote;
 use App\Models\VoterSyncRun;
@@ -82,7 +83,7 @@ class VoterRollSynchroniser
             $run->updated_count++;
         }
 
-        $this->checkProdi($student, $user, $run);
+        $this->syncProdi($student, $user, $run);
 
         $alreadyOnRoll = DB::table('period_user')
             ->where('period_id', $period->id)
@@ -188,28 +189,53 @@ class VoterRollSynchroniser
     }
 
     /**
-     * PEMIRA reads a student's programme from their student number, which is
-     * what decides the HIMA election they are offered. When SISKA disagrees
-     * with that, say so: the student can still vote, but their HIMA ballot may
-     * be the wrong one, and that is not something to discover on voting day.
+     * Record the programme SISKA holds for this student, which is what decides
+     * the HIMA election they are offered.
+     *
+     * This is the only place a transfer can be picked up. A student number is
+     * handed out once and never changes, so reading the programme out of it
+     * offers somebody who moved from Informatika to Sistem Informasi the
+     * Informatika ballot for the rest of their degree.
+     *
+     * An admin's manual override is never touched here. If it disagrees with
+     * SISKA the override still wins — a person decided it — but the run says
+     * so, so a correction that has gone stale is visible instead of silent.
      *
      * @param  array{nim: string, name: string, email: ?string, prodi_code: ?string, status_code: ?string}  $student
      */
-    private function checkProdi(array $student, User $user, VoterSyncRun $run): void
+    private function syncProdi(array $student, User $user, VoterSyncRun $run): void
     {
-        if ($student['prodi_code'] === null) {
+        $fromSiska = $student['prodi_code'];
+
+        if ($fromSiska === null) {
             $run->addIssue($student['nim'], 'Program studi di SISKA belum dikenali PEMIRA, pemilihan HIMA bisa tidak muncul.');
 
             return;
         }
 
-        $fromNim = $user->prodiCode();
+        // The column carries a foreign key, so a programme PEMIRA has never
+        // been told about is reported rather than crashing the queued job.
+        if (! array_key_exists($fromSiska, Prodi::names())) {
+            $run->addIssue($student['nim'], 'Prodi '.$fromSiska.' dari SISKA belum ada di tabel prodi PEMIRA.');
 
-        if ($fromNim !== $student['prodi_code']) {
+            return;
+        }
+
+        if ($user->prodi_id !== $fromSiska) {
+            $user->forceFill(['prodi_id' => $fromSiska])->save();
+        }
+
+        if ($user->prodi_override_id !== null && $user->prodi_override_id !== $fromSiska) {
             $run->addIssue(
                 $student['nim'],
-                'Kode prodi pada NIM ('.($fromNim ?? 'tidak terbaca').') tidak cocok dengan prodi di SISKA ('.
-                $student['prodi_code'].'), pemilihan HIMA bisa salah.'
+                'Prodi diatur manual ke '.$user->prodi_override_id.', sedangkan SISKA bilang '.$fromSiska.
+                '. Surat suara mengikuti setelan manual.'
+            );
+        } elseif ($user->prodiCodeFromNim() !== $fromSiska) {
+            $run->addIssue(
+                $student['nim'],
+                'Kode prodi pada NIM ('.($user->prodiCodeFromNim() ?? 'tidak terbaca').') berbeda dengan SISKA ('.
+                $fromSiska.'). Surat suara HIMA mengikuti SISKA.'
             );
         }
     }
