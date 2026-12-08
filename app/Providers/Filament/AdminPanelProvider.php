@@ -30,6 +30,13 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Indigo,
             ])
+            // Without these the panel shows no icon of its own and the browser
+            // falls back to whatever it has cached, which was Laravel's.
+            ->favicon(asset('favicon.svg'))
+            ->brandName('PEMIRA 2026')
+            ->brandLogo(asset('images/logo-color-2026.svg'))
+            ->darkModeBrandLogo(asset('images/logo-white-2026.svg'))
+            ->brandLogoHeight('2.25rem')
             ->login()
             // ->authGuard('web')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
