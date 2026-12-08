@@ -6,15 +6,18 @@ use App\Filament\Resources\Voters\Pages\CreateVoter;
 use App\Filament\Resources\Voters\Pages\EditVoter;
 use App\Filament\Resources\Voters\Pages\ListVoters;
 use App\Models\Period;
+use App\Models\Prodi;
 use App\Models\User;
 use BackedEnum;
 use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -56,6 +59,21 @@ class VoterResource extends Resource
                             ->required()
                             ->maxLength(255)
                             ->email(),
+
+                        // A student number is issued once and never changes,
+                        // so it is the wrong place to read a programme from
+                        // for anyone who transferred. This is how that is
+                        // fixed without touching the number itself, which is
+                        // what SISKA matches on.
+                        Select::make('prodi_override_id')
+                            ->label('Ubah prodi (manual)')
+                            ->options(fn () => Prodi::names())
+                            ->searchable()
+                            ->placeholder('Ikuti data SISKA / NIM')
+                            ->helperText(fn (?User $record) => $record
+                                ? 'Sekarang: '.static::prodiExplanation($record).' Isi hanya kalau itu keliru — misalnya mahasiswa pindah prodi. Setelan ini tidak akan ditimpa Tarik Data SISKA.'
+                                : 'Kosongkan saja; prodi akan terisi otomatis dari SISKA atau dari NIM.'),
+
                         Hidden::make('roles')
                             ->default(3),
                     ]),
@@ -95,6 +113,19 @@ class VoterResource extends Resource
                     ->label('Email')
                     ->sortable()
                     ->searchable(),
+                TextColumn::make('prodi')
+                    ->label('Prodi')
+                    ->state(fn (User $record) => Prodi::name($record->prodiCode()) ?? $record->prodiCode())
+                    ->placeholder('Tidak terbaca')
+                    ->description(fn (User $record) => match ($record->prodiSource()) {
+                        'override' => 'diatur manual',
+                        'siska' => 'dari SISKA',
+                        'nim' => 'dari NIM',
+                        default => null,
+                    })
+                    ->badge(fn (User $record) => $record->prodiSource() === 'override')
+                    ->color(fn (User $record) => $record->prodiSource() === 'override' ? 'warning' : null),
+
                 TextColumn::make('classroom.name')
                     ->label('Kelas')
                     ->placeholder('Belum ada kelas')
@@ -118,7 +149,25 @@ class VoterResource extends Resource
                     ->relationship('classroom', 'name')
                     ->searchable()
                     ->preload(),
+
+                Filter::make('prodi_overridden')
+                    ->label('Prodi diatur manual')
+                    ->query(fn (Builder $query) => $query->whereNotNull('users.prodi_override_id'))
+                    ->toggle(),
             ]);
+    }
+
+    /** Plain-language account of where a voter's programme comes from. */
+    public static function prodiExplanation(User $record): string
+    {
+        $name = Prodi::name($record->prodiCode()) ?? $record->prodiCode() ?? 'tidak terbaca';
+
+        return $name.' ('.match ($record->prodiSource()) {
+            'override' => 'diatur manual',
+            'siska' => 'dari SISKA',
+            'nim' => 'dibaca dari NIM',
+            default => 'NIM tidak memuat kode prodi',
+        }.').';
     }
 
     public static function getRelations(): array

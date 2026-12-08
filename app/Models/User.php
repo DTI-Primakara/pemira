@@ -33,6 +33,8 @@ class User extends Authenticatable implements FilamentUser
     protected $fillable = [
         'name',
         'nim',
+        'prodi_id',
+        'prodi_override_id',
         'email',
         'password',
         'roles',
@@ -179,14 +181,60 @@ class User extends Authenticatable implements FilamentUser
         );
     }
 
+    /** The programme an admin pinned this voter to, overriding every guess. */
+    public function prodiOverride(): BelongsTo
+    {
+        return $this->belongsTo(Prodi::class, 'prodi_override_id', 'id_prodi');
+    }
+
+    /** The programme SISKA last reported for this voter. */
+    public function siskaProdi(): BelongsTo
+    {
+        return $this->belongsTo(Prodi::class, 'prodi_id', 'id_prodi');
+    }
+
     /**
-     * Study-programme code encoded in the student number, e.g. 23 0102 001 -> "0102".
+     * The study-programme code that decides which HIMA ballot this voter is
+     * served, from the most trustworthy source that has an answer.
+     *
+     * An admin's correction wins outright: it exists precisely for the people
+     * the other two get wrong. SISKA comes next, because it is where a
+     * transfer is actually recorded. The student number is the last resort —
+     * it is assigned once and never changes, so for anyone who moved
+     * programme it is a statement about where they started, not where they
+     * are.
      */
     public function prodiCode(): ?string
+    {
+        return $this->prodi_override_id
+            ?: ($this->prodi_id ?: $this->prodiCodeFromNim());
+    }
+
+    /** Study-programme code encoded in the student number, e.g. 23 0102 001 -> "0102". */
+    public function prodiCodeFromNim(): ?string
     {
         $nim = (string) $this->nim;
 
         return strlen($nim) >= 6 ? substr($nim, 2, 4) : null;
+    }
+
+    /**
+     * Where prodiCode() got its answer, so the panel can say so instead of
+     * leaving an admin to guess why a voter sees the ballot they see.
+     *
+     * @return 'override'|'siska'|'nim'|'none'
+     */
+    public function prodiSource(): string
+    {
+        if ($this->prodi_override_id) {
+            return 'override';
+        }
+
+        if ($this->prodi_id) {
+            return 'siska';
+        }
+
+        return $this->prodiCodeFromNim() ? 'nim' : 'none';
     }
 
     /**

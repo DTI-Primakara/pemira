@@ -144,8 +144,9 @@ class VotingSimulation extends Page
                         ->placeholder('—')
                         ->state(fn () => $this->report['student']['classroom'] ?? null),
                     TextEntry::make('prodi')
-                        ->label('Prodi dari NIM')
+                        ->label('Prodi yang dipakai')
                         ->placeholder('tidak terbaca')
+                        ->helperText(fn () => $this->report['student']['prodi_source'] ?? null)
                         ->state(fn () => ($code = $this->report['student']['prodi_code'] ?? null)
                             ? $code.' — '.($this->report['student']['prodi_name'] ?? 'tidak ada di tabel prodi')
                             : null),
