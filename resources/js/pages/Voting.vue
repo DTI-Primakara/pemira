@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ConfirmVoteModal from '@/components/sections/vote/ConfirmVoteModal.vue';
+import SimulationBanner from '@/components/sections/vote/SimulationBanner.vue';
 import VotingStep from '@/components/sections/vote/VotingStep.vue';
 import { Button } from '@/components/ui/button';
 import VoteLayout from '@/layouts/VoteLayout.vue';
@@ -10,6 +11,17 @@ import { computed, ref } from 'vue';
 
 const props = defineProps<{
     events: BallotEvent[];
+    /**
+     * Present only when an admin is rehearsing someone else's ballot. The page
+     * is otherwise identical to the live one on purpose: a rehearsal that
+     * renders through a different component proves nothing about the real one.
+     */
+    simulation?: {
+        voter: { name: string; nim: string | null };
+        blockedBy: string[];
+        submitUrl: string;
+        reportUrl: string;
+    };
 }>();
 
 const currentStepIndex = ref(0);
@@ -29,6 +41,17 @@ const isCandidateSelected = computed(() => selectedCandidateId.value !== undefin
 const selectedCandidate = computed<Candidate | undefined>(() =>
     currentStepData.value?.candidates.find((candidate) => candidate.id === selectedCandidateId.value),
 );
+
+/** The report page lives in the Filament panel, which Inertia does not route. */
+const leave = (): void => {
+    if (props.simulation) {
+        window.location.href = props.simulation.reportUrl;
+
+        return;
+    }
+
+    router.get(dashboard().url);
+};
 
 const handleVote = (candidateId: number): void => {
     if (!currentStepData.value) return;
@@ -70,7 +93,7 @@ const finishVote = (): void => {
     }));
 
     router.post(
-        '/vote/submit',
+        props.simulation?.submitUrl ?? '/vote/submit',
         { votes: votesPayload },
         {
             onError: (errors) => {
@@ -86,12 +109,21 @@ const finishVote = (): void => {
 </script>
 
 <template>
-    <Head title="Voting" />
+    <Head :title="props.simulation ? 'Simulasi Voting' : 'Voting'" />
     <VoteLayout>
+        <SimulationBanner
+            v-if="props.simulation"
+            :voter="props.simulation.voter"
+            :blocked-by="props.simulation.blockedBy"
+            :report-url="props.simulation.reportUrl"
+        />
+
         <div v-if="!currentStepData" class="py-20 text-center">
             <h2 class="font-unbounded text-2xl font-extrabold text-slate-800">Belum ada pemilihan yang tersedia</h2>
             <p class="mt-2 text-gray-500">Belum ada kandidat yang terdaftar untuk hak suaramu saat ini.</p>
-            <Button class="mt-6 rounded-none" font="unbounded" @click="router.get(dashboard().url)">KEMBALI KE DASHBOARD</Button>
+            <Button class="mt-6 rounded-none" font="unbounded" @click="leave">
+                {{ props.simulation ? 'KEMBALI KE LAPORAN' : 'KEMBALI KE DASHBOARD' }}
+            </Button>
         </div>
 
         <template v-else>
@@ -126,7 +158,13 @@ const finishVote = (): void => {
                 </Button>
             </footer>
 
-            <ConfirmVoteModal v-model:open="confirming" :submitting="submitting" :summary="summary" @confirm="finishVote" />
+            <ConfirmVoteModal
+                v-model:open="confirming"
+                :submitting="submitting"
+                :summary="summary"
+                :simulation="!!props.simulation"
+                @confirm="finishVote"
+            />
         </template>
     </VoteLayout>
 </template>

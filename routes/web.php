@@ -6,7 +6,9 @@ use App\Http\Controllers\LogoutUserController;
 use App\Http\Controllers\SsoLoginController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VoteController;
+use App\Http\Controllers\VotingSimulationController;
 use App\Http\Middleware\CheckVoterStatus;
+use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsKorti;
 use App\Http\Middleware\OauthLoginCheck;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +39,19 @@ Route::middleware(OauthLoginCheck::class)->group(function () {
         Route::post('/vote/submit', [VoteController::class, 'submitVote'])->name('vote.submit');
     });
 });
+
+// Admin rehearsal of a chosen student's ballot. The admin stays signed in as
+// themselves: these routes render someone else's ballot, they never become that
+// student. The write is real but runs inside a transaction that is rolled back,
+// so a simulation leaves no vote, no ballot and no tally behind.
+Route::middleware([OauthLoginCheck::class, EnsureUserIsAdmin::class])
+    ->prefix('simulasi')
+    ->name('simulation.')
+    ->group(function () {
+        Route::get('/{voter}/voting', [VotingSimulationController::class, 'show'])->name('voting');
+        Route::post('/{voter}/kirim', [VotingSimulationController::class, 'submit'])->name('submit');
+        Route::get('/{voter}/hasil', [VotingSimulationController::class, 'result'])->name('result');
+    });
 
 Route::post('/logout', [LogoutUserController::class, 'logout'])->name('logout');
 

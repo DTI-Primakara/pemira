@@ -19,6 +19,7 @@ $adminPages = [
     '/admin/timelines',
     '/admin/periods',
     '/admin/voter-sync-runs',
+    '/admin/simulasi-voting',
 ];
 
 it('serves every admin page to an admin', function (string $path) {

@@ -7,6 +7,8 @@ defineProps<{
     submitting: boolean;
     /** What the voter picked, one line per election. */
     summary: { eventId: number; type: string; title: string; candidateNumber: number; candidateName: string }[];
+    /** An admin rehearsal: the dialog has to stop promising the vote is final. */
+    simulation?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -19,9 +21,13 @@ const emit = defineEmits<{
     <Dialog :open="open" @update:open="emit('update:open', $event)">
         <DialogContent class="sm:max-w-lg">
             <DialogHeader>
-                <DialogTitle class="font-unbounded">Kirim suara sekarang?</DialogTitle>
+                <DialogTitle class="font-unbounded">{{ simulation ? 'Kirim suara simulasi?' : 'Kirim suara sekarang?' }}</DialogTitle>
                 <DialogDescription>
-                    Periksa sekali lagi pilihanmu. Suara yang sudah dikirim tidak bisa diubah atau diulang.
+                    {{
+                        simulation
+                            ? 'Pilihan ini akan diuji lewat jalur pengiriman yang asli, lalu dibatalkan. Tidak ada suara yang tersimpan.'
+                            : 'Periksa sekali lagi pilihanmu. Suara yang sudah dikirim tidak bisa diubah atau diulang.'
+                    }}
                 </DialogDescription>
             </DialogHeader>
 
@@ -43,7 +49,7 @@ const emit = defineEmits<{
                     Periksa Lagi
                 </Button>
                 <Button type="button" variant="default" font="dmsans" rounded="lg" :disabled="submitting" @click="emit('confirm')">
-                    {{ submitting ? 'Mengirim...' : 'Ya, Kirim Suara' }}
+                    {{ submitting ? 'Mengirim...' : simulation ? 'Jalankan Simulasi' : 'Ya, Kirim Suara' }}
                 </Button>
             </DialogFooter>
         </DialogContent>
