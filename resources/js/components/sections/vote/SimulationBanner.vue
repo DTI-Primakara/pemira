@@ -15,15 +15,11 @@ defineProps<{
                 <p class="mt-2 text-sm text-[#11114E]">
                     Ini surat suara milik
                     <span class="font-bold">{{ voter.name }}</span>
-                    <span v-if="voter.nim" class="opacity-70"> ({{ voter.nim }})</span>. Suaranya tetap bisa dikirim, lalu dibatalkan
-                    sebelum tersimpan.
+                    <span v-if="voter.nim" class="opacity-70"> ({{ voter.nim }})</span>. Suaranya tetap bisa dikirim, lalu dibatalkan sebelum
+                    tersimpan.
                 </p>
             </div>
-            <a
-                v-if="reportUrl"
-                :href="reportUrl"
-                class="shrink-0 font-unbounded text-xs font-bold text-[#11114E] underline underline-offset-4"
-            >
+            <a v-if="reportUrl" :href="reportUrl" class="shrink-0 font-unbounded text-xs font-bold text-[#11114E] underline underline-offset-4">
                 KEMBALI KE LAPORAN
             </a>
         </div>
