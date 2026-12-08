@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\UserVote;
 use App\Models\Vote;
 use App\Services\BallotBox;
+use App\Services\BallotPresenter;
 use App\Services\VotingSimulator;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -30,6 +31,7 @@ class VotingSimulationController extends Controller
     public function __construct(
         private readonly VotingSimulator $simulator,
         private readonly BallotBox $ballotBox,
+        private readonly BallotPresenter $presenter,
     ) {}
 
     /** The student's ballot, rendered by the same page students vote on. */
@@ -38,7 +40,7 @@ class VotingSimulationController extends Controller
         $events = Event::query()->servedTo($voter->prodiCode())->get();
 
         return Inertia::render('Voting', [
-            'events' => $events->values(),
+            'events' => $this->presenter->present($events),
             'simulation' => [
                 'voter' => [
                     'name' => $voter->name,

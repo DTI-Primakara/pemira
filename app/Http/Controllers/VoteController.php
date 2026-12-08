@@ -5,15 +5,16 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Vote\SubmitVoteRequest;
 use App\Models\Period;
 use App\Services\BallotBox;
+use App\Services\BallotPresenter;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class VoteController extends Controller
 {
-    public function getCandidates()
+    public function getCandidates(BallotPresenter $presenter)
     {
         return Inertia::render('Voting', [
-            'events' => Auth::user()->eligibleEvents()->values(),
+            'events' => $presenter->present(Auth::user()->eligibleEvents()),
         ]);
     }
 
