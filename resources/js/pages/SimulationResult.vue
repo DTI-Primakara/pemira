@@ -70,14 +70,11 @@ const openReport = (): void => {
                 </p>
             </header>
 
-            <div
-                class="mb-8 border-l-4 px-5 py-4"
-                :class="props.result.accepted ? 'border-[#0246fe] bg-[#0246fe]/5' : 'border-red-500 bg-red-50'"
-            >
+            <div class="mb-8 border-l-4 px-5 py-4" :class="props.result.accepted ? 'border-[#0246fe] bg-[#0246fe]/5' : 'border-red-500 bg-red-50'">
                 <p class="text-sm text-[#11114E]">
                     <template v-if="props.result.accepted">
-                        Seluruh pemeriksaan jalur asli dilewati: bentuk surat suara benar, kandidatnya terdaftar di pemilihan
-                        masing-masing, dan baris suaranya berhasil ditulis. Setelah itu transaksinya dibatalkan.
+                        Seluruh pemeriksaan jalur asli dilewati: bentuk surat suara benar, kandidatnya terdaftar di pemilihan masing-masing, dan baris
+                        suaranya berhasil ditulis. Setelah itu transaksinya dibatalkan.
                     </template>
                     <template v-else>{{ props.result.rejection }}</template>
                 </p>
@@ -93,7 +90,7 @@ const openReport = (): void => {
                     >
                         <span class="text-sm font-semibold text-[#11114E]">{{ choice.event }}</span>
                         <span class="flex items-center gap-3 text-right">
-                            <span class="font-unbounded text-lg font-bold text-blue">{{ choice.number }}</span>
+                            <span class="text-blue font-unbounded text-lg font-bold">{{ choice.number }}</span>
                             <span class="text-xs font-semibold text-[#11114E]">
                                 {{ choice.candidate }}
                                 <span v-if="choice.blankBox" class="opacity-60">(kotak kosong)</span>
@@ -136,11 +133,12 @@ const openReport = (): void => {
                     </table>
                 </div>
 
-                <p
-                    class="mt-4 font-unbounded text-sm font-bold"
-                    :class="nothingStored ? 'text-[#0246fe]' : 'text-red-600'"
-                >
-                    {{ nothingStored ? '✓ Tidak ada baris yang bertambah. Perhitungan suara tidak tersentuh.' : '⚠ Jumlah baris berubah — laporkan ini ke pengembang.' }}
+                <p class="mt-4 font-unbounded text-sm font-bold" :class="nothingStored ? 'text-[#0246fe]' : 'text-red-600'">
+                    {{
+                        nothingStored
+                            ? '✓ Tidak ada baris yang bertambah. Perhitungan suara tidak tersentuh.'
+                            : '⚠ Jumlah baris berubah — laporkan ini ke pengembang.'
+                    }}
                 </p>
             </section>
 
