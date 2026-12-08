@@ -205,21 +205,7 @@ class User extends Authenticatable implements FilamentUser
             return new Collection;
         }
 
-        $prodiCode = $this->prodiCode();
-
-        return Event::query()
-            ->where('period_id', $periodId)
-            ->where(function ($query) use ($prodiCode) {
-                $query->whereNull('id_prodi');
-
-                if ($prodiCode !== null) {
-                    $query->orWhere('id_prodi', $prodiCode);
-                }
-            })
-            ->has('candidates')
-            ->with(['candidates' => fn ($query) => $query->orderBy('number')])
-            ->orderBy('id')
-            ->get();
+        return Event::query()->servedTo($this->prodiCode())->get();
     }
 
     public function isAdmin(): bool

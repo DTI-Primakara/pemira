@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Vote;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Validator;
 
@@ -11,6 +13,26 @@ class SubmitVoteRequest extends FormRequest
     public function authorize(): bool
     {
         return Auth::check();
+    }
+
+    /**
+     * Whose ballot this is. The live flow votes as the signed-in student; the
+     * admin's simulation overrides this to validate a chosen student's ballot
+     * against exactly these rules.
+     */
+    protected function voter(): User
+    {
+        return $this->user();
+    }
+
+    /**
+     * The elections this ballot must cover, exactly — no more, no fewer.
+     *
+     * @return Collection<int, \App\Models\Event>
+     */
+    protected function ballotShape(): Collection
+    {
+        return $this->voter()->eligibleEvents()->keyBy('id');
     }
 
     /**
@@ -38,7 +60,7 @@ class SubmitVoteRequest extends FormRequest
                     return;
                 }
 
-                $eligible = $this->user()->eligibleEvents()->keyBy('id');
+                $eligible = $this->ballotShape();
                 $votes = collect($this->input('votes'));
                 $eventIds = $votes->pluck('event_id')->map(fn ($id) => (int) $id);
 
