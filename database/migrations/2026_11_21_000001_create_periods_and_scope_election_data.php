@@ -123,11 +123,15 @@ return new class extends Migration
             return;
         }
 
-        DB::table('period_user')->insert($voters->map(fn (int $userId) => [
-            'period_id' => $periodId,
-            'user_id' => $userId,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ])->all());
+        // Chunked: a production roll runs to thousands of students, and one
+        // INSERT carrying all of them can exceed max_allowed_packet.
+        $voters->chunk(500)->each(function ($chunk) use ($periodId) {
+            DB::table('period_user')->insert($chunk->map(fn (int $userId) => [
+                'period_id' => $periodId,
+                'user_id' => $userId,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ])->all());
+        });
     }
 };

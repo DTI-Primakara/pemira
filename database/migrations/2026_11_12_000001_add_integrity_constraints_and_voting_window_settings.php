@@ -18,7 +18,11 @@ return new class extends Migration
         });
 
         // The original migration had a typo (->uniqiue()), which Laravel silently
-        // accepted as a fluent attribute, so the index was never created.
+        // accepted as a fluent attribute, so the index was never created — which
+        // means years of rows went in with nothing stopping a repeat. Clear the
+        // repeats first or adding the index now fails on a live database.
+        $this->deduplicateEligibleUsers();
+
         Schema::table('eligible_user', function (Blueprint $table) {
             $table->unique('nim');
         });
@@ -42,6 +46,27 @@ return new class extends Migration
         Schema::table('user_vote', fn (Blueprint $table) => $table->dropUnique(['user_id']));
         Schema::table('eligible_user', fn (Blueprint $table) => $table->dropUnique(['nim']));
         Schema::table('config', fn (Blueprint $table) => $table->dropUnique(['title']));
+    }
+
+    /**
+     * Keep the oldest row per student number. The table is a leftover roll
+     * that nothing reads any more, so a duplicate carries no information the
+     * first row does not already hold.
+     */
+    private function deduplicateEligibleUsers(): void
+    {
+        $duplicateNims = DB::table('eligible_user')
+            ->select('nim')
+            ->whereNotNull('nim')
+            ->groupBy('nim')
+            ->havingRaw('COUNT(*) > 1')
+            ->pluck('nim');
+
+        foreach ($duplicateNims as $nim) {
+            $keep = DB::table('eligible_user')->where('nim', $nim)->orderBy('id')->value('id');
+
+            DB::table('eligible_user')->where('nim', $nim)->where('id', '!=', $keep)->delete();
+        }
     }
 
     private function deduplicateUserVotes(): void
