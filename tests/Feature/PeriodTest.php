@@ -1,12 +1,12 @@
 <?php
 
 use App\Filament\Resources\Periods\Pages\ListPeriods;
-use Filament\Actions\Testing\TestAction;
 use App\Models\Candidate;
 use App\Models\Event;
 use App\Models\Period;
 use App\Models\User;
 use App\Models\UserVote;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
 use Livewire\Livewire;

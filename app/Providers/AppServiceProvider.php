@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Support\Facades\Blade;
-use Filament\Support\Facades\FilamentView;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -13,7 +15,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Livewire would follow the default disk (S3) and upload straight from the browser, which needs bucket CORS
+        // and breaks the Excel voter import (it reads the temporary file from a local path). Uploads still end on S3.
+        config(['livewire.temporary_file_upload.disk' => 'local']);
     }
 
     /**
@@ -25,5 +29,9 @@ class AppServiceProvider extends ServiceProvider
             PanelsRenderHook::USER_MENU_BEFORE,
             fn (): string => Blade::render('<livewire:action-shortcuts />'),
         );
+
+        if (app()->environment('production')) {
+            URL::forceScheme('https');
+        }
     }
 }

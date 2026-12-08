@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
 class Role extends Model
 {
     use HasFactory;
-    protected $table = 'roles';
-    protected $primaryKey = 'id_roles';
-    protected $fillable = ['id_roles', 'nama_roles'];
 
+    protected $table = 'roles';
+
+    protected $primaryKey = 'id_roles';
+
+    protected $fillable = ['id_roles', 'nama_roles'];
 }

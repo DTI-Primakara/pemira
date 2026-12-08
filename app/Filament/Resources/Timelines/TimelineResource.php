@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Timelines;
 
 use App\Filament\Resources\Timelines\Pages\ListTimelines;
+use App\Models\Period;
 use App\Models\Timeline;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -15,7 +16,6 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use App\Models\Period;
 use Illuminate\Database\Eloquent\Builder;
 
 class TimelineResource extends Resource

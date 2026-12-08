@@ -23,7 +23,7 @@ defineProps<{
             </div>
 
             <div data-anim="stagger" class="md:flex-unwrap flex flex-row flex-wrap items-center justify-center gap-2 px-12 sm:gap-3 md:gap-6">
-                <template v-for="(candidate, index) in election.candidates" :key="candidate.id">
+                <template v-for="candidate in election.candidates" :key="candidate.id">
                     <img
                         v-if="candidate.image_url"
                         :src="candidate.image_url"
