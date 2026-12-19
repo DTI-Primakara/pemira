@@ -1,5 +1,5 @@
 # Pinned to a patch release (CVE fixes), not a floating 8.4 tag. Debian trixie base.
-FROM php:8.4.28-apache
+FROM php:8.4.29-apache
 
 RUN apt-get update && apt-get install -y \
     libpng-dev \
